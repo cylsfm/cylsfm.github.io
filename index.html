@@ -4,113 +4,191 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Name | 您的姓名</title>
-  <meta name="description" content="Academic homepage — remote sensing, SAR and disaster geomatics.">
+  <meta name="description" content="Academic homepage — historical aerial photogrammetry, 3D terrain reconstruction, SAR and disaster geomatics.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
+    /* ===== 色彩：舊航照的相紙色 + 地形圖的等高線棕 ===== */
     :root {
-      --bg: #fbfaf7;
-      --text: #1f2328;
-      --muted: #5f6670;
-      --line: #e4e1da;
-      --accent: #1f5f8b;
-      --accent-soft: #e8f0f6;
+      --paper: #f3eee3;        /* 相紙底色 */
+      --paper-2: #ebe4d4;
+      --ink: #2b2620;          /* 深褐墨色 */
+      --muted: #6e6457;
+      --contour: #b89a72;      /* 等高線 */
+      --contour-index: #9a7a50;/* 計曲線 */
+      --accent: #8a4b22;       /* 地形圖棕紅 */
+      --accent-2: #3d6b5a;     /* 植被綠（次要） */
+      --line: #d8cdb8;
       --serif: "Source Serif 4", "Noto Serif TC", Georgia, serif;
-      --sans: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      --sans: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #14171b; --text: #e6e6e3; --muted: #9aa1a9;
-        --line: #2a2f36; --accent: #7fb6dc; --accent-soft: #1c2a35;
+        --paper: #1a1815; --paper-2: #221f1b; --ink: #ece5d8; --muted: #a79d8e;
+        --contour: #4f4434; --contour-index: #6e5d45; --accent: #d79a62; --accent-2: #8fbfa8;
+        --line: #3a342b;
       }
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font-family: var(--sans); font-size: 16px; line-height: 1.7;
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: var(--sans); font-size: 16px; line-height: 1.75;
+    }
+    /* 相紙顆粒感 */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .35;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .mono { font-family: var(--mono); letter-spacing: .04em; }
 
-    /* 語言切換：依 <html data-lang> 顯示對應語言 */
+    /* 語言切換 */
     html[data-lang="en"] [lang="zh-Hant"]:not(html),
     html[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
 
-    /* Header / nav */
+    /* ===== 導覽列 ===== */
     header.site {
-      position: sticky; top: 0; z-index: 10;
-      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--paper) 90%, transparent);
       backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
     }
-    .nav {
-      max-width: 960px; margin: 0 auto; padding: 0.8rem 1.5rem;
-      display: flex; align-items: center; gap: 1.5rem;
-    }
-    .nav .brand { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--text); margin-right: auto; }
-    .nav a.link { color: var(--muted); font-size: 0.95rem; }
-    .nav a.link:hover { color: var(--text); text-decoration: none; }
+    .nav { max-width: 1040px; margin: 0 auto; padding: .75rem 1.5rem; display: flex; align-items: center; gap: 1.6rem; }
+    .brand { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-right: auto; display: flex; align-items: center; gap: .6rem; }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 22px; height: 22px; }
+    .nav a.link { color: var(--muted); font-family: var(--mono); font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; }
+    .nav a.link:hover { color: var(--accent); text-decoration: none; }
     .lang-toggle {
-      border: 1px solid var(--line); background: transparent; color: var(--text);
-      font: inherit; font-size: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--ink); background: transparent; color: var(--ink);
+      font-family: var(--mono); font-size: .78rem; padding: .2rem .7rem; cursor: pointer; letter-spacing: .05em;
     }
-    .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .lang-toggle:hover { background: var(--ink); color: var(--paper); }
 
-    main { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem; }
-    section { padding-top: 3.5rem; scroll-margin-top: 3.5rem; }
-    h2 {
-      font-family: var(--serif); font-weight: 600; font-size: 1.6rem;
-      margin: 0 0 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line);
+    /* ===== 首屏：等高線地形圖 ===== */
+    .hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+    #contours { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hero::after { /* 讓文字區域更好讀 */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 75%, transparent) 45%, transparent 80%);
     }
-
-    /* About */
-    .about { display: grid; grid-template-columns: 220px 1fr; gap: 2.5rem; align-items: start; }
-    .profile img, .profile .photo-placeholder {
-      width: 220px; height: 260px; object-fit: cover; border-radius: 8px; display: block;
+    .hero-inner {
+      position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: 4.5rem 1.5rem 4rem;
+      display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center;
     }
-    .photo-placeholder {
-      background: var(--accent-soft); color: var(--muted); display: flex !important;
-      align-items: center; justify-content: center; font-size: 0.9rem; text-align: center;
-    }
-    .profile .contact { margin-top: 1rem; font-size: 0.92rem; }
-    .profile .contact a { display: block; padding: 0.15rem 0; }
-    h1 { font-family: var(--serif); font-size: 2.3rem; font-weight: 600; line-height: 1.2; margin: 0; }
-    .subtitle { color: var(--muted); margin: 0.4rem 0 1.4rem; }
-    .bio p { margin: 0 0 1rem; }
-
-    .interests { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; padding: 0; list-style: none; }
-    .interests li {
-      background: var(--accent-soft); color: var(--accent);
-      padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+    .map-meta {
+      position: absolute; z-index: 3; right: 1.5rem; bottom: 1rem; text-align: right;
+      font-family: var(--mono); font-size: .7rem; color: var(--muted); line-height: 1.5;
+      background: color-mix(in srgb, var(--paper) 80%, transparent); padding: .3rem .5rem;
     }
 
-    /* Publications */
-    .pub-year { font-family: var(--serif); font-size: 1.15rem; color: var(--muted); margin: 2rem 0 0.75rem; }
-    .pub-year:first-of-type { margin-top: 0; }
+    /* 照片：模仿航照框標（fiducial marks）與註記條 */
+    .aerial-frame { position: relative; width: 230px; padding: 14px; background: var(--paper-2); border: 1px solid var(--ink); }
+    .aerial-frame .img, .aerial-frame img {
+      width: 200px; height: 240px; object-fit: cover; display: block;
+      filter: grayscale(1) sepia(.35) contrast(1.05);
+    }
+    .aerial-frame .img {
+      background: repeating-linear-gradient(45deg, var(--paper), var(--paper) 6px, var(--paper-2) 6px, var(--paper-2) 12px);
+      display: flex; align-items: center; justify-content: center; color: var(--muted);
+      font-family: var(--mono); font-size: .75rem; text-align: center;
+    }
+    .fiducials { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .fiducials path { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+    .fiducials circle { fill: var(--ink); }
+    .frame-strip {
+      margin-top: 8px; display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: .62rem; color: var(--muted); letter-spacing: .04em;
+    }
+
+    .eyebrow { font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin: 0 0 .6rem; }
+    h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1; margin: 0; }
+    html[data-lang="zh"] h1 { font-family: "Noto Serif TC", var(--serif); letter-spacing: .05em; }
+    .subtitle { color: var(--muted); margin: .7rem 0 1.4rem; font-size: 1.02rem; }
+    .contact { display: flex; flex-wrap: wrap; gap: .4rem .6rem; }
+    .contact a {
+      font-family: var(--mono); font-size: .78rem; color: var(--ink);
+      border: 1px solid var(--ink); padding: .15rem .6rem; background: color-mix(in srgb, var(--paper) 85%, transparent);
+    }
+    .contact a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+
+    /* ===== 內容區 ===== */
+    main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+    section { padding-top: 4rem; scroll-margin-top: 3.5rem; }
+    .sec-head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.6rem; }
+    .sec-head .num { font-family: var(--mono); font-size: .8rem; color: var(--accent); letter-spacing: .1em; }
+    .sec-head h2 { font-family: var(--serif); font-size: 1.75rem; font-weight: 600; margin: 0; white-space: nowrap; }
+    html[data-lang="zh"] .sec-head h2 { font-family: "Noto Serif TC", var(--serif); }
+    .sec-head .rule { flex: 1; height: 8px; align-self: center;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 12px) bottom/100% 8px no-repeat,
+                  linear-gradient(var(--ink), var(--ink)) bottom/100% 1px no-repeat; opacity: .45; }
+
+    .about-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; }
+    .bio p { margin: 0 0 1.1rem; }
+
+    /* 研究興趣：地圖圖例樣式 */
+    .legend { border: 1px solid var(--ink); background: var(--paper-2); padding: 1.1rem 1.2rem 1.2rem; align-self: start; }
+    .legend-title { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+    .legend ul { list-style: none; margin: 0; padding: 0; }
+    .legend li { display: flex; align-items: center; gap: .8rem; padding: .35rem 0; font-size: .95rem; }
+    .legend li.primary { font-weight: 500; }
+    .sym { width: 30px; height: 16px; flex: none; }
+    .sym * { vector-effect: non-scaling-stroke; }
+
+    /* 研究亮點：航照時序對照 */
+    .focus { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .epoch { border: 1px solid var(--line); background: var(--paper-2); }
+    .epoch .ph { aspect-ratio: 4/3; position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+    .epoch .ph canvas { width: 100%; height: 100%; display: block; }
+    .epoch .tag { position: absolute; left: 8px; top: 8px; font-family: var(--mono); font-size: .68rem; background: var(--ink); color: var(--paper); padding: .05rem .4rem; }
+    .epoch .cap { padding: .6rem .8rem; font-size: .88rem; color: var(--muted); }
+    .epoch .cap b { color: var(--ink); font-weight: 500; display: block; }
+
+    /* ===== 論文：剖面時間軸 ===== */
+    .note { color: var(--muted); font-size: .92rem; margin: -0.6rem 0 2rem; }
+    .timeline { position: relative; padding-left: 7rem; }
+    .timeline::before { content: ""; position: absolute; left: 5.2rem; top: .4rem; bottom: 0; width: 1px; background: var(--ink); opacity: .5; }
+    .year-block { position: relative; margin-bottom: 1.5rem; }
+    .year {
+      position: absolute; left: -7rem; top: .05rem; width: 4.6rem; text-align: right;
+      font-family: var(--mono); font-size: .95rem; font-weight: 500; color: var(--accent);
+    }
+    .year::after { /* 三角點符號 */
+      content: ""; position: absolute; right: -1.05rem; top: .35rem;
+      border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--accent);
+    }
     .pubs { list-style: none; padding: 0; margin: 0; }
-    .pubs li { padding: 0.9rem 0; border-bottom: 1px dashed var(--line); }
-    .pubs li:last-child { border-bottom: none; }
-    .pub-title { font-weight: 600; }
-    .pub-authors { color: var(--muted); font-size: 0.93rem; }
-    .pub-authors .me { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-    .pub-venue { font-style: italic; font-size: 0.93rem; }
-    .pub-links { margin-top: 0.3rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .pub-links a {
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
-      border: 1px solid var(--line); border-radius: 4px; padding: 0.05rem 0.5rem;
-    }
-    .pub-links a:hover { border-color: var(--accent); text-decoration: none; }
-    .note { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+    .pubs li { padding: 0 0 1.2rem; }
+    .pub-title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.45; }
+    .pub-authors { color: var(--muted); font-size: .92rem; }
+    .pub-authors .me { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .pub-venue { font-style: italic; font-size: .92rem; }
+    .pub-links { margin-top: .35rem; display: flex; gap: .4rem; flex-wrap: wrap; }
+    .pub-links a { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; border: 1px solid var(--line); padding: 0 .45rem; color: var(--ink); }
+    .pub-links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 
-    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; text-align: center; padding: 1.5rem; }
+    /* ===== 頁尾：比例尺 ===== */
+    footer { border-top: 1px solid var(--line); padding: 2rem 1.5rem; }
+    .foot { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+    .scalebar { font-family: var(--mono); font-size: .66rem; }
+    .scalebar .bar { display: flex; width: 200px; height: 7px; border: 1px solid var(--ink); margin: 4px 0 2px; }
+    .scalebar .bar span { flex: 1; }
+    .scalebar .bar span:nth-child(odd) { background: var(--ink); }
+    .scalebar .ticks { display: flex; justify-content: space-between; width: 208px; margin-left: -4px; }
 
-    @media (max-width: 720px) {
-      .about { grid-template-columns: 1fr; gap: 1.5rem; }
-      .profile img, .profile .photo-placeholder { width: 160px; height: 190px; }
-      .nav { gap: 1rem; }
+    @media (max-width: 800px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem 4.5rem; }
+      .hero::after { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+      .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .focus { grid-template-columns: 1fr; }
+      .timeline { padding-left: 1.4rem; }
+      .timeline::before { left: .3rem; }
+      .year { position: static; display: block; text-align: left; width: auto; margin-bottom: .4rem; }
+      .year::after { display: none; }
       .nav a.link { display: none; }
-      h1 { font-size: 1.9rem; }
     }
   </style>
 </head>
@@ -118,172 +196,392 @@
 
 <header class="site">
   <nav class="nav">
-    <!-- ✏️ 改成你的名字 -->
-    <a class="brand" href="#about"><span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span></a>
+    <a class="brand" href="#top">
+      <!-- 小圖示：等高線 -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <path d="M3 18c3-1 4-6 9-6s6 5 9 6"/><path d="M6 18c2-1 3-4 6-4s4 3 6 4"/><path d="M9 18c1-.6 1.6-2 3-2s2 1.4 3 2"/><path d="M5 14c2-2 3-8 7-8s5 6 7 8" opacity=".5"/>
+      </svg>
+      <!-- ✏️ 改成你的名字 -->
+      <span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span>
+    </a>
     <a class="link" href="#about"><span lang="en">About</span><span lang="zh-Hant">簡介</span></a>
-    <a class="link" href="#publications"><span lang="en">Publications</span><span lang="zh-Hant">論文發表</span></a>
+    <a class="link" href="#publications"><span lang="en">Publications</span><span lang="zh-Hant">論文</span></a>
     <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
       <span lang="en">中文</span><span lang="zh-Hant">EN</span>
     </button>
   </nav>
 </header>
 
-<main>
+<!-- ===================== 首屏 ===================== -->
+<div class="hero" id="top">
+  <canvas id="contours" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="aerial-frame">
+      <!-- ✏️ 換成你的照片：把照片放到同一資料夾（photo.jpg），把下面這個 div 換成
+           <img src="photo.jpg" alt="Your Name">（照片會自動套上復古航照色調） -->
+      <div class="img"><span lang="en">PHOTO<br>photo.jpg</span><span lang="zh-Hant">個人照片<br>photo.jpg</span></div>
+      <svg class="fiducials" viewBox="0 0 230 266" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M4 4h12M4 4v12M226 4h-12M226 4v12M4 262h12M4 262v-12M226 262h-12M226 262v-12"/>
+        <circle cx="115" cy="6" r="2.2"/><circle cx="115" cy="260" r="2.2"/>
+        <circle cx="6" cy="133" r="2.2"/><circle cx="224" cy="133" r="2.2"/>
+      </svg>
+      <div class="frame-strip"><span>No. 0001</span><span>1:5 000</span><span>f 152.4</span></div>
+    </div>
 
-  <!-- ===================== 簡介 About ===================== -->
-  <section id="about" class="about">
-    <div class="profile">
-      <!-- ✏️ 換成你的照片：把照片放到同一資料夾（例如 photo.jpg），然後把下面這行換成
-           <img src="photo.jpg" alt="Your Name"> -->
-      <div class="photo-placeholder">
-        <span lang="en">Your photo<br>(photo.jpg)</span><span lang="zh-Hant">個人照片<br>(photo.jpg)</span>
-      </div>
-
+    <div>
+      <p class="eyebrow">
+        <span lang="en">Photogrammetry · Terrain · Hazards</span>
+        <span lang="zh-Hant">攝影測量 · 地形 · 災害</span>
+      </p>
+      <h1><span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span></h1>
+      <p class="subtitle">
+        <span lang="en">Researcher · Disaster Geomatics, National Taiwan University</span>
+        <span lang="zh-Hant">研究人員 · 國立臺灣大學 防災測量（Disaster Geomatics）</span>
+      </p>
       <div class="contact">
-        <!-- ✏️ 換成你的連結；用不到的整行刪掉即可 -->
-        <a href="mailto:you@ntu.edu.tw">✉ you@ntu.edu.tw</a>
+        <!-- ✏️ 換成你的連結；用不到的整行刪掉 -->
+        <a href="mailto:you@ntu.edu.tw">Email</a>
         <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>
         <a href="https://orcid.org/" target="_blank" rel="noopener">ORCID</a>
         <a href="https://www.researchgate.net/" target="_blank" rel="noopener">ResearchGate</a>
         <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
+  </div>
+  <div class="map-meta" aria-hidden="true">
+    25°01′N 121°32′E<br>
+    <span lang="en">CONTOUR INTERVAL 20 m</span><span lang="zh-Hant">等高距 20 公尺</span>
+  </div>
+</div>
 
-    <div>
-      <h1><span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span></h1>
-      <p class="subtitle">
-        <span lang="en">Researcher · Disaster Geomatics, National Taiwan University</span>
-        <span lang="zh-Hant">研究人員 · 國立臺灣大學 防災測量（Disaster Geomatics）</span>
-      </p>
+<main>
 
+  <!-- ===================== 01 簡介 ===================== -->
+  <section id="about">
+    <div class="sec-head">
+      <span class="num">01</span>
+      <h2><span lang="en">About</span><span lang="zh-Hant">簡介</span></h2>
+      <span class="rule"></span>
+    </div>
+
+    <div class="about-grid">
       <div class="bio">
         <!-- ✏️ 改成你的自我介紹（中英各一份） -->
         <p lang="en">
-          I am a researcher working on satellite remote sensing for natural hazards. My work focuses on
-          Synthetic Aperture Radar (SAR) and InSAR techniques for monitoring ground deformation,
-          landslides and earthquake-related surface changes, with the goal of turning Earth observation
-          data into timely information for disaster response.
+          I reconstruct how landscapes have changed. Using historical aerial photographs and UAV imagery,
+          I build 3D models and reconstruct past topography through Structure-from-Motion photogrammetry
+          in Agisoft Metashape, turning decades-old film archives into quantitative elevation data for
+          measuring long-term geomorphic change.
         </p>
         <p lang="en">
-          I also use historical aerial photographs and UAV imagery to build 3D models and reconstruct
-          past topography through Structure-from-Motion photogrammetry in Agisoft Metashape, making it possible to
-          quantify long-term landscape change over decades.
-        </p>
-        <p lang="en">
-          Replace this paragraph with your education, current projects, or collaborations.
+          I combine these terrain records with satellite remote sensing, including SAR and InSAR, to study
+          landslides, ground deformation and other natural hazards, with the goal of turning Earth
+          observation data into information for disaster risk reduction.
         </p>
         <p lang="zh-Hant">
-          我的研究聚焦於衛星遙測在自然災害上的應用，主要使用合成孔徑雷達（SAR）與干涉雷達（InSAR）技術，
-          監測地表變形、山崩與地震造成的地表變化，希望讓地球觀測資料能及時轉化為防救災所需的資訊。
+          我的研究在重建地表如何隨時間改變。我利用歷史航照與無人機空拍影像，以 Agisoft Metashape
+          進行攝影測量（Structure-from-Motion）3D 建模，重建過去的地表地形，把數十年前的航照底片轉化為
+          可量化的高程資料，用來分析長期的地貌變遷。
         </p>
         <p lang="zh-Hant">
-          此外，我也利用歷史航照與無人機空拍影像，以 Agisoft Metashape 進行攝影測量（Structure-from-Motion）3D 建模，
-          重建過去的地表地形，進而量化數十年尺度的長期地貌變遷。
-        </p>
-        <p lang="zh-Hant">
-          請在這裡換成你的學經歷、目前執行的計畫或合作單位。
+          我也結合合成孔徑雷達（SAR / InSAR）等衛星遙測資料，研究山崩、地表變形等自然災害，
+          希望讓地球觀測資料成為防災減災的依據。
         </p>
       </div>
 
-      <h3 style="margin:1.5rem 0 0.2rem;font-size:1rem;">
-        <span lang="en">Research Interests</span><span lang="zh-Hant">研究興趣</span>
-      </h3>
-      <!-- ✏️ 增減標籤：每個 <li> 是一個 -->
-      <ul class="interests">
-        <li><span lang="en">SAR / InSAR</span><span lang="zh-Hant">SAR / 干涉雷達</span></li>
-        <li><span lang="en">Ground Deformation</span><span lang="zh-Hant">地表變形監測</span></li>
-        <li><span lang="en">Landslide Detection</span><span lang="zh-Hant">山崩偵測</span></li>
-        <li><span lang="en">Historical Aerial Photogrammetry</span><span lang="zh-Hant">歷史航照攝影測量</span></li>
-        <li><span lang="en">3D Terrain Reconstruction</span><span lang="zh-Hant">3D 地形重建</span></li>
-        <li><span lang="en">Disaster Geomatics</span><span lang="zh-Hant">防災測量</span></li>
-        <li><span lang="en">Satellite Remote Sensing</span><span lang="zh-Hant">衛星遙測</span></li>
-      </ul>
+      <!-- 研究興趣：地圖圖例 -->
+      <aside class="legend">
+        <p class="legend-title"><span lang="en">Legend · Research Interests</span><span lang="zh-Hant">圖例 · 研究興趣</span></p>
+        <!-- ✏️ 增減項目：每個 <li> 是一項；class="primary" 代表主要方向 -->
+        <ul>
+          <li class="primary">
+            <svg class="sym" viewBox="0 0 30 16"><rect x="3" y="1" width="24" height="14" fill="none" stroke="currentColor"/><path d="M3 4h3M3 1v3M27 4h-3M27 1v3" stroke="currentColor"/></svg>
+            <span lang="en">Historical Aerial Photogrammetry</span><span lang="zh-Hant">歷史航照攝影測量</span>
+          </li>
+          <li class="primary">
+            <svg class="sym" viewBox="0 0 30 16"><path d="M1 13C7 12 9 4 15 4s8 8 14 9" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M5 13c4-1 6-5 10-5s6 4 10 5" fill="none" stroke="var(--accent)" opacity=".6"/></svg>
+            <span lang="en">3D Terrain Reconstruction (SfM)</span><span lang="zh-Hant">3D 地形重建（SfM）</span>
+          </li>
+          <li class="primary">
+            <svg class="sym" viewBox="0 0 30 16"><path d="M2 8h26" stroke="currentColor"/><path d="M6 5v6M12 5v6M18 5v6M24 5v6" stroke="currentColor"/></svg>
+            <span lang="en">Long-term Geomorphic Change</span><span lang="zh-Hant">長期地貌變遷</span>
+          </li>
+          <li>
+            <svg class="sym" viewBox="0 0 30 16"><path d="M15 2 7 14h16z" fill="none" stroke="var(--accent-2)"/><circle cx="15" cy="10" r="1.5" fill="var(--accent-2)"/></svg>
+            <span lang="en">UAV Photogrammetry</span><span lang="zh-Hant">無人機攝影測量</span>
+          </li>
+          <li>
+            <svg class="sym" viewBox="0 0 30 16"><path d="M3 4c5 0 5 8 10 8s4-8 10-8" fill="none" stroke="var(--accent-2)" stroke-dasharray="3 2"/></svg>
+            <span lang="en">Landslides</span><span lang="zh-Hant">山崩</span>
+          </li>
+          <li>
+            <svg class="sym" viewBox="0 0 30 16"><path d="M2 8q3.25-6 6.5 0t6.5 0 6.5 0 6.5 0" fill="none" stroke="var(--accent-2)"/></svg>
+            <span lang="en">SAR / InSAR</span><span lang="zh-Hant">SAR / 干涉雷達</span>
+          </li>
+          <li>
+            <svg class="sym" viewBox="0 0 30 16"><circle cx="15" cy="8" r="5" fill="none" stroke="var(--accent-2)"/><path d="M15 1v14M8 8h14" stroke="var(--accent-2)" opacity=".6"/></svg>
+            <span lang="en">Disaster Geomatics</span><span lang="zh-Hant">防災測量</span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- 研究亮點：三個年代的地形對照（目前是程式產生的示意圖，可換成你的航照或 DEM 截圖） -->
+    <div class="focus">
+      <!-- ✏️ 換成你的圖：把 <canvas ...></canvas> 換成 <img src="1970.jpg" alt="" style="width:100%;height:100%;object-fit:cover"> -->
+      <figure class="epoch" style="margin:0">
+        <div class="ph"><canvas class="epoch-canvas" data-seed="3" data-mode="photo"></canvas><span class="tag">1970s</span></div>
+        <figcaption class="cap">
+          <b><span lang="en">Historical aerial photos</span><span lang="zh-Hant">歷史航照</span></b>
+          <span lang="en">Scanned film archives</span><span lang="zh-Hant">掃描的航照底片</span>
+        </figcaption>
+      </figure>
+      <figure class="epoch" style="margin:0">
+        <div class="ph"><canvas class="epoch-canvas" data-seed="3" data-mode="dem"></canvas><span class="tag">SfM · DEM</span></div>
+        <figcaption class="cap">
+          <b><span lang="en">Reconstructed terrain</span><span lang="zh-Hant">重建地形</span></b>
+          <span lang="en">3D model built in Metashape</span><span lang="zh-Hant">以 Metashape 建立 3D 模型</span>
+        </figcaption>
+      </figure>
+      <figure class="epoch" style="margin:0">
+        <div class="ph"><canvas class="epoch-canvas" data-seed="3" data-mode="diff"></canvas><span class="tag">ΔZ</span></div>
+        <figcaption class="cap">
+          <b><span lang="en">Elevation change</span><span lang="zh-Hant">高程變化</span></b>
+          <span lang="en">Compared with present-day terrain</span><span lang="zh-Hant">與現今地形比較</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- ===================== 論文 Publications ===================== -->
+  <!-- ===================== 02 論文 ===================== -->
   <section id="publications">
-    <h2><span lang="en">Publications</span><span lang="zh-Hant">論文發表</span></h2>
+    <div class="sec-head">
+      <span class="num">02</span>
+      <h2><span lang="en">Publications</span><span lang="zh-Hant">論文發表</span></h2>
+      <span class="rule"></span>
+    </div>
     <p class="note">
       <span lang="en">See also my <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a> profile for a complete list.</span>
       <span lang="zh-Hant">完整列表請見 <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>。</span>
     </p>
 
-    <!-- ✏️ 新增論文：複製一整個 <li>...</li> 區塊貼上再修改。
-         把自己的名字包在 <span class="me">...</span> 裡就會加粗。
-         不需要的連結按鈕（PDF / DOI / Code）整行刪掉即可。 -->
-
-    <h3 class="pub-year">2026</h3>
-    <ul class="pubs">
-      <li>
-        <div class="pub-title">Example Title: Time-Series InSAR Monitoring of Slow-Moving Landslides in Mountainous Taiwan</div>
-        <div class="pub-authors"><span class="me">Y. Name</span>, A. Coauthor, B. Coauthor</div>
-        <div class="pub-venue">Remote Sensing of Environment, vol. XX, 2026</div>
-        <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">DOI</a>
-        </div>
-      </li>
-      <li>
-        <div class="pub-title">Example Title: Rapid Co-seismic Deformation Mapping with Sentinel-1</div>
-        <div class="pub-authors">A. Coauthor, <span class="me">Y. Name</span>, C. Coauthor</div>
-        <div class="pub-venue">IEEE IGARSS 2026 (Conference Paper)</div>
-        <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">Slides</a>
-        </div>
-      </li>
-      <li>
-        <div class="pub-title">Example Title: Reconstructing Decadal Topographic Change from Historical Aerial Photographs Using Structure-from-Motion</div>
-        <div class="pub-authors"><span class="me">Y. Name</span>, E. Coauthor</div>
-        <div class="pub-venue">ISPRS Journal of Photogrammetry and Remote Sensing, 2026</div>
-        <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">DOI</a>
-        </div>
-      </li>
-    </ul>
-
-    <h3 class="pub-year">2025</h3>
-    <ul class="pubs">
-      <li>
-        <div class="pub-title">Example Title: Deep Learning for Landslide Detection from Multi-Temporal SAR Imagery</div>
-        <div class="pub-authors"><span class="me">Y. Name</span>, D. Coauthor</div>
-        <div class="pub-venue">IEEE Transactions on Geoscience and Remote Sensing, 2025</div>
-        <div class="pub-links">
-          <a href="#">PDF</a>
-          <a href="#">DOI</a>
-          <a href="#">Code</a>
-        </div>
-      </li>
-    </ul>
+    <!-- ✏️ 新增論文：複製一整個 <li>...</li> 貼上再修改；新年份就複製整個 year-block。
+         自己的名字包在 <span class="me">...</span> 會加底線；不需要的連結按鈕整行刪掉。 -->
+    <div class="timeline">
+      <div class="year-block">
+        <span class="year">2026</span>
+        <ul class="pubs">
+          <li>
+            <div class="pub-title">Example Title: Reconstructing Decadal Topographic Change from Historical Aerial Photographs Using Structure-from-Motion</div>
+            <div class="pub-authors"><span class="me">Y. Name</span>, E. Coauthor</div>
+            <div class="pub-venue">ISPRS Journal of Photogrammetry and Remote Sensing, 2026</div>
+            <div class="pub-links"><a href="#">PDF</a><a href="#">DOI</a></div>
+          </li>
+          <li>
+            <div class="pub-title">Example Title: Time-Series InSAR Monitoring of Slow-Moving Landslides in Mountainous Taiwan</div>
+            <div class="pub-authors"><span class="me">Y. Name</span>, A. Coauthor, B. Coauthor</div>
+            <div class="pub-venue">Remote Sensing of Environment, vol. XX, 2026</div>
+            <div class="pub-links"><a href="#">PDF</a><a href="#">DOI</a></div>
+          </li>
+          <li>
+            <div class="pub-title">Example Title: Rapid Co-seismic Deformation Mapping with Sentinel-1</div>
+            <div class="pub-authors">A. Coauthor, <span class="me">Y. Name</span>, C. Coauthor</div>
+            <div class="pub-venue">IEEE IGARSS 2026 (Conference Paper)</div>
+            <div class="pub-links"><a href="#">PDF</a><a href="#">Slides</a></div>
+          </li>
+        </ul>
+      </div>
+      <div class="year-block">
+        <span class="year">2025</span>
+        <ul class="pubs">
+          <li>
+            <div class="pub-title">Example Title: Deep Learning for Landslide Detection from Multi-Temporal SAR Imagery</div>
+            <div class="pub-authors"><span class="me">Y. Name</span>, D. Coauthor</div>
+            <div class="pub-venue">IEEE Transactions on Geoscience and Remote Sensing, 2025</div>
+            <div class="pub-links"><a href="#">PDF</a><a href="#">DOI</a><a href="#">Code</a></div>
+          </li>
+        </ul>
+      </div>
+    </div>
   </section>
 
 </main>
 
 <footer>
-  © <span id="year"></span> Your Name ·
-  <span lang="en">Last updated: Dec 2026</span><span lang="zh-Hant">最後更新：2026 年 12 月</span>
+  <div class="foot">
+    <div>
+      © <span id="year"></span> Your Name ·
+      <span lang="en">Last updated: Dec 2026</span><span lang="zh-Hant">最後更新：2026 年 12 月</span>
+    </div>
+    <div class="scalebar" aria-hidden="true">
+      <div class="bar"><span></span><span></span><span></span><span></span></div>
+      <div class="ticks"><span>0</span><span>100</span><span>200 m</span></div>
+    </div>
+  </div>
 </footer>
 
 <script>
-  // 語言切換：記住使用者的選擇；第一次造訪時依瀏覽器語言決定
-  (function () {
-    var root = document.documentElement;
-    function setLang(l) {
-      root.setAttribute('data-lang', l);
-      root.setAttribute('lang', l === 'zh' ? 'zh-Hant' : 'en');
-      try { localStorage.setItem('lang', l); } catch (e) {}
+(function () {
+  /* ---------- 語言切換 ---------- */
+  var root = document.documentElement;
+  function setLang(l) {
+    root.setAttribute('data-lang', l);
+    root.setAttribute('lang', l === 'zh' ? 'zh-Hant' : 'en');
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
+  document.getElementById('langToggle').addEventListener('click', function () {
+    setLang(root.getAttribute('data-lang') === 'en' ? 'zh' : 'en');
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- 地形產生（value noise + fBm） ---------- */
+  function makeNoise(seed) {
+    function hash(x, y) {
+      var h = (x * 374761393 + y * 668265263 + seed * 2246822519) | 0;
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
     }
-    var saved = null;
-    try { saved = localStorage.getItem('lang'); } catch (e) {}
-    var initial = saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
-    setLang(initial);
-    document.getElementById('langToggle').addEventListener('click', function () {
-      setLang(root.getAttribute('data-lang') === 'en' ? 'zh' : 'en');
+    function sm(t) { return t * t * (3 - 2 * t); }
+    function vn(x, y) {
+      var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      var u = sm(xf), v = sm(yf);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    }
+    return function (x, y) {
+      var s = 0, amp = 1, f = 1, n = 0;
+      for (var o = 0; o < 5; o++) { s += amp * vn(x * f, y * f); n += amp; amp *= 0.5; f *= 2; }
+      return s / n;
+    };
+  }
+
+  function css(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+  /* ---------- 等高線（marching squares） ---------- */
+  var CASES = {1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[3,0],[2,1]],6:[[0,2]],7:[[3,0]],
+               8:[[3,0]],9:[[0,2]],10:[[0,1],[3,2]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
+
+  function drawContours(ctx, W, H, field, cell, levels, styleFor) {
+    var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+    var z = new Float32Array(cols * rows);
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) z[j * cols + i] = field(i * cell, j * cell);
+    levels.forEach(function (L, li) {
+      ctx.beginPath();
+      for (var j = 0; j < rows - 1; j++) for (var i = 0; i < cols - 1; i++) {
+        var a = z[j*cols+i], b = z[j*cols+i+1], c = z[(j+1)*cols+i+1], d = z[(j+1)*cols+i];
+        var idx = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
+        var segs = CASES[idx]; if (!segs) continue;
+        var x0 = i * cell, y0 = j * cell, x1 = x0 + cell, y1 = y0 + cell;
+        var pts = [
+          [x0 + cell * (L - a) / (b - a), y0],
+          [x1, y0 + cell * (L - b) / (c - b)],
+          [x0 + cell * (L - d) / (c - d), y1],
+          [x0, y0 + cell * (L - a) / (d - a)]
+        ];
+        for (var s = 0; s < segs.length; s++) {
+          var p = pts[segs[s][0]], q = pts[segs[s][1]];
+          ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+        }
+      }
+      styleFor(li); ctx.stroke();
     });
-    document.getElementById('year').textContent = new Date().getFullYear();
-  })();
+  }
+
+  function setup(canvas) {
+    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    var ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, W: r.width, H: r.height };
+  }
+
+  var heroNoise = makeNoise(7);
+  function drawHero() {
+    var cv = document.getElementById('contours'); var s = setup(cv);
+    var ctx = s.ctx, W = s.W, H = s.H;
+    ctx.clearRect(0, 0, W, H);
+    // 地形偏右側隆起，左側留白讓文字清楚
+    var field = function (x, y) {
+      var nx = x / 420, ny = y / 420;
+      var ridge = Math.exp(-Math.pow((x - W * 0.75) / (W * 0.35), 2) - Math.pow((y - H * 0.45) / (H * 0.9), 2));
+      return heroNoise(nx, ny) * 0.75 + ridge * 0.45;
+    };
+    var levels = []; for (var L = 0.20; L < 1.2; L += 0.03) levels.push(L);
+    var c1 = css('--contour'), c2 = css('--contour-index');
+    drawContours(ctx, W, H, field, 6, levels, function (i) {
+      var idx = i % 5 === 0;
+      ctx.strokeStyle = idx ? c2 : c1; ctx.lineWidth = idx ? 1.3 : 0.7;
+    });
+  }
+
+  /* ---------- 研究亮點的三張示意圖 ---------- */
+  function drawEpoch(cv) {
+    var s = setup(cv), ctx = s.ctx, W = s.W, H = s.H;
+    var n = makeNoise(+cv.dataset.seed || 1), mode = cv.dataset.mode;
+    var f = function (x, y) { return n(x / 120, y / 120); };
+    var step = 2, x, y, v;
+    if (mode === 'photo' || mode === 'diff') {
+      for (y = 0; y < H; y += step) for (x = 0; x < W; x += step) {
+        v = f(x, y);
+        if (mode === 'photo') {
+          // 黑白航照質感：以坡度模擬陰影
+          var sh = (f(x - 2, y - 2) - v) * 9 + 0.5 + (Math.random() - .5) * .08;
+          var g = Math.max(0, Math.min(1, 0.35 + sh * 0.6));
+          ctx.fillStyle = 'rgb(' + Math.round(70 + g * 160) + ',' + Math.round(64 + g * 150) + ',' + Math.round(52 + g * 135) + ')';
+        } else {
+          // 高程差：以一個崩塌區域模擬侵蝕（藍=下降，紅=上升）
+          var dx = (x - W * 0.55) / (W * 0.22), dy = (y - H * 0.45) / (H * 0.35);
+          var dz = -Math.exp(-(dx*dx + dy*dy)) + 0.55 * Math.exp(-(Math.pow((x - W*0.6)/(W*0.2),2) + Math.pow((y - H*0.88)/(H*0.14),2)));
+          dz += (n(x / 25, y / 25) - .5) * .12;
+          var t = Math.max(-1, Math.min(1, dz));
+          var col = t < 0 ? [244 + t*190, 240 + t*110, 232 + t*20] : [236 - t*20, 232 - t*130, 220 - t*170];
+          ctx.fillStyle = 'rgb(' + col.map(Math.round).join(',') + ')';
+        }
+        ctx.fillRect(x, y, step, step);
+      }
+      if (mode === 'photo') { // 框標
+        ctx.strokeStyle = 'rgba(20,18,15,.8)'; ctx.lineWidth = 1;
+        [[6,6,1,1],[W-6,6,-1,1],[6,H-6,1,-1],[W-6,H-6,-1,-1]].forEach(function (p) {
+          ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + 10*p[2], p[1]);
+          ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] + 10*p[3]); ctx.stroke();
+        });
+      }
+    } else {
+      // DEM：分層設色 + 等高線
+      for (y = 0; y < H; y += step) for (x = 0; x < W; x += step) {
+        v = f(x, y);
+        var h = Math.max(0, Math.min(1, (v - 0.25) / 0.55));
+        var stops = [[86,120,92],[150,160,104],[205,185,125],[184,130,82],[150,100,70]];
+        var k = h * (stops.length - 1), i0 = Math.floor(k), i1 = Math.min(stops.length - 1, i0 + 1), tt = k - i0;
+        var shade = 0.82 + (f(x - 2, y - 2) - v) * 6;
+        ctx.fillStyle = 'rgb(' + [0,1,2].map(function (c) {
+          return Math.round(Math.max(0, Math.min(255, (stops[i0][c] + (stops[i1][c] - stops[i0][c]) * tt) * shade)));
+        }).join(',') + ')';
+        ctx.fillRect(x, y, step, step);
+      }
+      var lv = []; for (var L = 0.2; L < 0.95; L += 0.03) lv.push(L);
+      drawContours(ctx, W, H, f, 4, lv, function (i) {
+        ctx.strokeStyle = i % 5 === 0 ? 'rgba(60,40,25,.6)' : 'rgba(60,40,25,.25)';
+        ctx.lineWidth = i % 5 === 0 ? 1 : .6;
+      });
+    }
+  }
+
+  function drawAll() {
+    drawHero();
+    document.querySelectorAll('.epoch-canvas').forEach(drawEpoch);
+  }
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(drawAll, 150); });
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    (mq.addEventListener ? mq.addEventListener('change', drawAll) : mq.addListener(drawAll));
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll); else drawAll();
+  drawAll();
+})();
 </script>
 </body>
 </html>
