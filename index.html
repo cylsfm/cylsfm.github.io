@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Name | 您的姓名</title>
+  <meta name="description" content="Academic homepage — remote sensing, SAR and disaster geomatics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --text: #1f2328;
+      --muted: #5f6670;
+      --line: #e4e1da;
+      --accent: #1f5f8b;
+      --accent-soft: #e8f0f6;
+      --serif: "Source Serif 4", "Noto Serif TC", Georgia, serif;
+      --sans: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171b; --text: #e6e6e3; --muted: #9aa1a9;
+        --line: #2a2f36; --accent: #7fb6dc; --accent-soft: #1c2a35;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 16px; line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* 語言切換：依 <html data-lang> 顯示對應語言 */
+    html[data-lang="en"] [lang="zh-Hant"]:not(html),
+    html[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+    /* Header / nav */
+    header.site {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: 960px; margin: 0 auto; padding: 0.8rem 1.5rem;
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .nav .brand { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--text); margin-right: auto; }
+    .nav a.link { color: var(--muted); font-size: 0.95rem; }
+    .nav a.link:hover { color: var(--text); text-decoration: none; }
+    .lang-toggle {
+      border: 1px solid var(--line); background: transparent; color: var(--text);
+      font: inherit; font-size: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer;
+    }
+    .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    main { max-width: 960px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    section { padding-top: 3.5rem; scroll-margin-top: 3.5rem; }
+    h2 {
+      font-family: var(--serif); font-weight: 600; font-size: 1.6rem;
+      margin: 0 0 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line);
+    }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 220px 1fr; gap: 2.5rem; align-items: start; }
+    .profile img, .profile .photo-placeholder {
+      width: 220px; height: 260px; object-fit: cover; border-radius: 8px; display: block;
+    }
+    .photo-placeholder {
+      background: var(--accent-soft); color: var(--muted); display: flex !important;
+      align-items: center; justify-content: center; font-size: 0.9rem; text-align: center;
+    }
+    .profile .contact { margin-top: 1rem; font-size: 0.92rem; }
+    .profile .contact a { display: block; padding: 0.15rem 0; }
+    h1 { font-family: var(--serif); font-size: 2.3rem; font-weight: 600; line-height: 1.2; margin: 0; }
+    .subtitle { color: var(--muted); margin: 0.4rem 0 1.4rem; }
+    .bio p { margin: 0 0 1rem; }
+
+    .interests { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; padding: 0; list-style: none; }
+    .interests li {
+      background: var(--accent-soft); color: var(--accent);
+      padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+    }
+
+    /* Publications */
+    .pub-year { font-family: var(--serif); font-size: 1.15rem; color: var(--muted); margin: 2rem 0 0.75rem; }
+    .pub-year:first-of-type { margin-top: 0; }
+    .pubs { list-style: none; padding: 0; margin: 0; }
+    .pubs li { padding: 0.9rem 0; border-bottom: 1px dashed var(--line); }
+    .pubs li:last-child { border-bottom: none; }
+    .pub-title { font-weight: 600; }
+    .pub-authors { color: var(--muted); font-size: 0.93rem; }
+    .pub-authors .me { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .pub-venue { font-style: italic; font-size: 0.93rem; }
+    .pub-links { margin-top: 0.3rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .pub-links a {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
+      border: 1px solid var(--line); border-radius: 4px; padding: 0.05rem 0.5rem;
+    }
+    .pub-links a:hover { border-color: var(--accent); text-decoration: none; }
+    .note { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.5rem; }
+
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; text-align: center; padding: 1.5rem; }
+
+    @media (max-width: 720px) {
+      .about { grid-template-columns: 1fr; gap: 1.5rem; }
+      .profile img, .profile .photo-placeholder { width: 160px; height: 190px; }
+      .nav { gap: 1rem; }
+      .nav a.link { display: none; }
+      h1 { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site">
+  <nav class="nav">
+    <!-- ✏️ 改成你的名字 -->
+    <a class="brand" href="#about"><span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span></a>
+    <a class="link" href="#about"><span lang="en">About</span><span lang="zh-Hant">簡介</span></a>
+    <a class="link" href="#publications"><span lang="en">Publications</span><span lang="zh-Hant">論文發表</span></a>
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
+      <span lang="en">中文</span><span lang="zh-Hant">EN</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ===================== 簡介 About ===================== -->
+  <section id="about" class="about">
+    <div class="profile">
+      <!-- ✏️ 換成你的照片：把照片放到同一資料夾（例如 photo.jpg），然後把下面這行換成
+           <img src="photo.jpg" alt="Your Name"> -->
+      <div class="photo-placeholder">
+        <span lang="en">Your photo<br>(photo.jpg)</span><span lang="zh-Hant">個人照片<br>(photo.jpg)</span>
+      </div>
+
+      <div class="contact">
+        <!-- ✏️ 換成你的連結；用不到的整行刪掉即可 -->
+        <a href="mailto:you@ntu.edu.tw">✉ you@ntu.edu.tw</a>
+        <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>
+        <a href="https://orcid.org/" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://www.researchgate.net/" target="_blank" rel="noopener">ResearchGate</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+
+    <div>
+      <h1><span lang="en">Your Name</span><span lang="zh-Hant">您的姓名</span></h1>
+      <p class="subtitle">
+        <span lang="en">Researcher · Disaster Geomatics, National Taiwan University</span>
+        <span lang="zh-Hant">研究人員 · 國立臺灣大學 防災測量（Disaster Geomatics）</span>
+      </p>
+
+      <div class="bio">
+        <!-- ✏️ 改成你的自我介紹（中英各一份） -->
+        <p lang="en">
+          I am a researcher working on satellite remote sensing for natural hazards. My work focuses on
+          Synthetic Aperture Radar (SAR) and InSAR techniques for monitoring ground deformation,
+          landslides and earthquake-related surface changes, with the goal of turning Earth observation
+          data into timely information for disaster response.
+        </p>
+        <p lang="en">
+          I also use historical aerial photographs and UAV imagery to build 3D models and reconstruct
+          past topography through Structure-from-Motion photogrammetry in Agisoft Metashape, making it possible to
+          quantify long-term landscape change over decades.
+        </p>
+        <p lang="en">
+          Replace this paragraph with your education, current projects, or collaborations.
+        </p>
+        <p lang="zh-Hant">
+          我的研究聚焦於衛星遙測在自然災害上的應用，主要使用合成孔徑雷達（SAR）與干涉雷達（InSAR）技術，
+          監測地表變形、山崩與地震造成的地表變化，希望讓地球觀測資料能及時轉化為防救災所需的資訊。
+        </p>
+        <p lang="zh-Hant">
+          此外，我也利用歷史航照與無人機空拍影像，以 Agisoft Metashape 進行攝影測量（Structure-from-Motion）3D 建模，
+          重建過去的地表地形，進而量化數十年尺度的長期地貌變遷。
+        </p>
+        <p lang="zh-Hant">
+          請在這裡換成你的學經歷、目前執行的計畫或合作單位。
+        </p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.2rem;font-size:1rem;">
+        <span lang="en">Research Interests</span><span lang="zh-Hant">研究興趣</span>
+      </h3>
+      <!-- ✏️ 增減標籤：每個 <li> 是一個 -->
+      <ul class="interests">
+        <li><span lang="en">SAR / InSAR</span><span lang="zh-Hant">SAR / 干涉雷達</span></li>
+        <li><span lang="en">Ground Deformation</span><span lang="zh-Hant">地表變形監測</span></li>
+        <li><span lang="en">Landslide Detection</span><span lang="zh-Hant">山崩偵測</span></li>
+        <li><span lang="en">Historical Aerial Photogrammetry</span><span lang="zh-Hant">歷史航照攝影測量</span></li>
+        <li><span lang="en">3D Terrain Reconstruction</span><span lang="zh-Hant">3D 地形重建</span></li>
+        <li><span lang="en">Disaster Geomatics</span><span lang="zh-Hant">防災測量</span></li>
+        <li><span lang="en">Satellite Remote Sensing</span><span lang="zh-Hant">衛星遙測</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== 論文 Publications ===================== -->
+  <section id="publications">
+    <h2><span lang="en">Publications</span><span lang="zh-Hant">論文發表</span></h2>
+    <p class="note">
+      <span lang="en">See also my <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a> profile for a complete list.</span>
+      <span lang="zh-Hant">完整列表請見 <a href="https://scholar.google.com/" target="_blank" rel="noopener">Google Scholar</a>。</span>
+    </p>
+
+    <!-- ✏️ 新增論文：複製一整個 <li>...</li> 區塊貼上再修改。
+         把自己的名字包在 <span class="me">...</span> 裡就會加粗。
+         不需要的連結按鈕（PDF / DOI / Code）整行刪掉即可。 -->
+
+    <h3 class="pub-year">2026</h3>
+    <ul class="pubs">
+      <li>
+        <div class="pub-title">Example Title: Time-Series InSAR Monitoring of Slow-Moving Landslides in Mountainous Taiwan</div>
+        <div class="pub-authors"><span class="me">Y. Name</span>, A. Coauthor, B. Coauthor</div>
+        <div class="pub-venue">Remote Sensing of Environment, vol. XX, 2026</div>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">DOI</a>
+        </div>
+      </li>
+      <li>
+        <div class="pub-title">Example Title: Rapid Co-seismic Deformation Mapping with Sentinel-1</div>
+        <div class="pub-authors">A. Coauthor, <span class="me">Y. Name</span>, C. Coauthor</div>
+        <div class="pub-venue">IEEE IGARSS 2026 (Conference Paper)</div>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">Slides</a>
+        </div>
+      </li>
+      <li>
+        <div class="pub-title">Example Title: Reconstructing Decadal Topographic Change from Historical Aerial Photographs Using Structure-from-Motion</div>
+        <div class="pub-authors"><span class="me">Y. Name</span>, E. Coauthor</div>
+        <div class="pub-venue">ISPRS Journal of Photogrammetry and Remote Sensing, 2026</div>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">DOI</a>
+        </div>
+      </li>
+    </ul>
+
+    <h3 class="pub-year">2025</h3>
+    <ul class="pubs">
+      <li>
+        <div class="pub-title">Example Title: Deep Learning for Landslide Detection from Multi-Temporal SAR Imagery</div>
+        <div class="pub-authors"><span class="me">Y. Name</span>, D. Coauthor</div>
+        <div class="pub-venue">IEEE Transactions on Geoscience and Remote Sensing, 2025</div>
+        <div class="pub-links">
+          <a href="#">PDF</a>
+          <a href="#">DOI</a>
+          <a href="#">Code</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  © <span id="year"></span> Your Name ·
+  <span lang="en">Last updated: Dec 2026</span><span lang="zh-Hant">最後更新：2026 年 12 月</span>
+</footer>
+
+<script>
+  // 語言切換：記住使用者的選擇；第一次造訪時依瀏覽器語言決定
+  (function () {
+    var root = document.documentElement;
+    function setLang(l) {
+      root.setAttribute('data-lang', l);
+      root.setAttribute('lang', l === 'zh' ? 'zh-Hant' : 'en');
+      try { localStorage.setItem('lang', l); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lang'); } catch (e) {}
+    var initial = saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+    setLang(initial);
+    document.getElementById('langToggle').addEventListener('click', function () {
+      setLang(root.getAttribute('data-lang') === 'en' ? 'zh' : 'en');
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>
