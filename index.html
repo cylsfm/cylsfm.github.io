@@ -4,10 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chin-Yi Lin | 林靜儀</title>
-  <meta name="description" content="Academic homepage — historical aerial photogrammetry, 3D terrain reconstruction, SAR and disaster geomatics.">
+  <meta name="description" content="Academic homepage — historical aerial photogrammetry, 3D terrain reconstruction with Structure-from-Motion, and long-term geomorphic change.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    /* 開場像素效果：先標記，避免閃一下彩色畫面（系統設定「減少動態效果」者略過） */
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('scan');
+  </script>
   <style>
     /* ===== 色彩：舊航照的相紙色 + 地形圖的等高線棕 ===== */
     :root {
@@ -73,7 +77,7 @@
     #contours { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .hero::after { /* 讓文字區域更好讀 */
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 75%, transparent) 45%, transparent 80%);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 94%, transparent) 0%, color-mix(in srgb, var(--paper) 72%, transparent) 42%, color-mix(in srgb, var(--paper) 10%, transparent) 78%);
     }
     .hero-inner {
       position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: 4.5rem 1.5rem 4rem;
@@ -190,9 +194,52 @@
       .year::after { display: none; }
       .nav a.link { display: none; }
     }
+
+
+    /* ===== 開場：黑白、低解析度（像素化）的舊航照 → 滑鼠移動後解析度逐步提高並恢復彩色 ===== */
+    #page { background: var(--paper); }
+    html.scan #page { filter: url(#pixelate) grayscale(1) brightness(.9) contrast(1.25); }
+    .scan-ui { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: none; transition: opacity .6s ease; }
+    html.scan .scan-ui { display: block; }
+    .scan-ui.gone { opacity: 0; }
+    .scan-ui .fid { position: absolute; width: 34px; height: 34px; border: 0 solid var(--ink); }
+    .scan-ui .fid.tl { left: 16px; top: 16px; border-width: 2px 0 0 2px; }
+    .scan-ui .fid.tr { right: 16px; top: 16px; border-width: 2px 2px 0 0; }
+    .scan-ui .fid.bl { left: 16px; bottom: 16px; border-width: 0 0 2px 2px; }
+    .scan-ui .fid.br { right: 16px; bottom: 16px; border-width: 0 2px 2px 0; }
+    .scan-ui .anno {
+      position: absolute; left: 50%; top: 64px; transform: translateX(-50%);
+      font-family: var(--mono); font-size: .72rem; letter-spacing: .18em; color: var(--paper);
+      background: var(--ink); padding: .15rem .8rem; white-space: nowrap;
+    }
+    .scan-ui .hint {
+      position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+      font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; color: var(--paper);
+      background: var(--ink); padding: .35rem .9rem; animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { opacity: .45; } }
+    @media (max-width: 800px) { .scan-ui .anno { font-size: .6rem; letter-spacing: .08em; } }
   </style>
 </head>
 <body>
+<!-- 像素化濾鏡（開場效果用） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="pixelate" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur id="pxBlur" in="SourceGraphic" stdDeviation="5" result="avg"/>
+    <feFlood id="pxFlood" x="6" y="6" width="1" height="1"/>
+    <feComposite id="pxComp" width="12" height="12"/>
+    <feTile result="grid"/>
+    <feComposite in="avg" in2="grid" operator="in"/>
+    <feMorphology id="pxMorph" operator="dilate" radius="6"/>
+  </filter>
+</svg>
+<!-- 開場畫面的框標與提示（不想要開場效果：刪掉這段，以及 <head> 裡標記 scan 的那段 script） -->
+<div class="scan-ui" id="scanUi" aria-hidden="true">
+  <span class="fid tl"></span><span class="fid tr"></span><span class="fid bl"></span><span class="fid br"></span>
+  <div class="anno" id="scanAnno">FRAME 0001 · 1:5 000 · GSD 12 m</div>
+  <div class="hint"><span lang="en">MOVE TO DEVELOP</span><span lang="zh-Hant">移動滑鼠 · 顯影</span></div>
+</div>
+<div id="page">
 
 <header class="site">
   <nav class="nav">
@@ -218,7 +265,7 @@
   <div class="hero-inner">
     <div class="aerial-frame">
       <!-- ✏️ 換成你的照片：把照片放到同一資料夾（photo.jpg），把下面這個 div 換成
-           <img src="photo.jpg" alt="Your Name">（照片會自動套上復古航照色調） -->
+           <img src="photo.jpg" alt="Chin-Yi Lin">（照片會自動套上復古航照色調） -->
       <div class="img"><span lang="en">PHOTO<br>photo.jpg</span><span lang="zh-Hant">個人照片<br>photo.jpg</span></div>
       <svg class="fiducials" viewBox="0 0 230 266" preserveAspectRatio="none" aria-hidden="true">
         <path d="M4 4h12M4 4v12M226 4h-12M226 4v12M4 262h12M4 262v-12M226 262h-12M226 262v-12"/>
@@ -297,7 +344,7 @@
           </li>
           <li class="primary">
             <svg class="sym" viewBox="0 0 30 16"><path d="M1 13C7 12 9 4 15 4s8 8 14 9" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M5 13c4-1 6-5 10-5s6 4 10 5" fill="none" stroke="var(--accent)" opacity=".6"/></svg>
-            <span lang="en">3D Terrain Reconstruction (SfM)</span><span lang="zh-Hant">3D 地形重建（SfM）</span>
+            <span lang="en">3D Terrain Reconstruction</span><span lang="zh-Hant">3D 地形重建</span>
           </li>
           <li class="primary">
             <svg class="sym" viewBox="0 0 30 16"><path d="M2 8h26" stroke="currentColor"/><path d="M6 5v6M12 5v6M18 5v6M24 5v6" stroke="currentColor"/></svg>
@@ -313,7 +360,7 @@
           </li>
           <li>
             <svg class="sym" viewBox="0 0 30 16"><path d="M2 8q3.25-6 6.5 0t6.5 0 6.5 0 6.5 0" fill="none" stroke="var(--accent-2)"/></svg>
-            <span lang="en">SAR / InSAR</span><span lang="zh-Hant">Structure from Motion</span>
+            <span lang="en">Structure from Motion (SfM)</span><span lang="zh-Hant">運動回復結構（SfM）</span>
           </li>
           <li>
             <svg class="sym" viewBox="0 0 30 16"><circle cx="15" cy="8" r="5" fill="none" stroke="var(--accent-2)"/><path d="M15 1v14M8 8h14" stroke="var(--accent-2)" opacity=".6"/></svg>
@@ -407,7 +454,7 @@
 <footer>
   <div class="foot">
     <div>
-      © <span id="year"></span> Your Name ·
+      © <span id="year"></span> <span lang="en">Chin-Yi Lin</span><span lang="zh-Hant">林靜儀</span> ·
       <span lang="en">Last updated: Dec 2026</span><span lang="zh-Hant">最後更新：2026 年 12 月</span>
     </div>
     <div class="scalebar" aria-hidden="true">
@@ -416,6 +463,7 @@
     </div>
   </div>
 </footer>
+</div><!-- /#page -->
 
 <script>
 (function () {
@@ -496,21 +544,41 @@
   }
 
   var heroNoise = makeNoise(7);
+  /* 分層設色（低→高：綠 → 黃 → 棕 → 淺灰白），像 DEM 的配色 */
+  var TINT = [[0.00,[104,150,112]],[0.22,[150,184,124]],[0.42,[214,212,150]],[0.60,[222,178,120]],
+              [0.78,[180,126,88]],[0.92,[150,110,90]],[1.00,[236,230,220]]];
+  function tint(h) {
+    h = Math.max(0, Math.min(1, h));
+    for (var i = 1; i < TINT.length; i++) if (h <= TINT[i][0]) {
+      var a = TINT[i-1], b = TINT[i], t = (h - a[0]) / (b[0] - a[0]);
+      return [0,1,2].map(function (c) { return a[1][c] + (b[1][c] - a[1][c]) * t; });
+    }
+    return TINT[TINT.length-1][1];
+  }
   function drawHero() {
     var cv = document.getElementById('contours'); var s = setup(cv);
     var ctx = s.ctx, W = s.W, H = s.H;
     ctx.clearRect(0, 0, W, H);
-    // 地形偏右側隆起，左側留白讓文字清楚
     var field = function (x, y) {
-      var nx = x / 420, ny = y / 420;
       var ridge = Math.exp(-Math.pow((x - W * 0.75) / (W * 0.35), 2) - Math.pow((y - H * 0.45) / (H * 0.9), 2));
-      return heroNoise(nx, ny) * 0.75 + ridge * 0.45;
+      return heroNoise(x / 420, y / 420) * 0.75 + ridge * 0.45;
     };
+    var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    var step = 3, x, y;
+    for (y = 0; y < H; y += step) for (x = 0; x < W; x += step) {
+      var v = field(x, y);
+      var col = tint((v - 0.3) / 0.8);
+      // 山體陰影（光源西北）
+      var shade = 1 + (field(x - 4, y - 4) - v) * 14;
+      shade = Math.max(0.72, Math.min(1.12, shade)) * (dark ? 0.55 : 1);
+      ctx.fillStyle = 'rgb(' + col.map(function (c) { return Math.round(Math.min(255, c * shade)); }).join(',') + ')';
+      ctx.fillRect(x, y, step, step);
+    }
     var levels = []; for (var L = 0.20; L < 1.2; L += 0.03) levels.push(L);
-    var c1 = css('--contour'), c2 = css('--contour-index');
     drawContours(ctx, W, H, field, 6, levels, function (i) {
       var idx = i % 5 === 0;
-      ctx.strokeStyle = idx ? c2 : c1; ctx.lineWidth = idx ? 1.3 : 0.7;
+      ctx.strokeStyle = dark ? (idx ? 'rgba(20,14,8,.7)' : 'rgba(20,14,8,.35)') : (idx ? 'rgba(90,60,35,.65)' : 'rgba(90,60,35,.28)');
+      ctx.lineWidth = idx ? 1.2 : 0.6;
     });
   }
 
@@ -578,6 +646,52 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll); else drawAll();
   drawAll();
+
+  /* ---------- 開場顯影：解析度逐步提高（像素 12 → 1），同時由黑白轉為彩色 ---------- */
+  (function () {
+    if (!root.classList.contains('scan')) return;
+    var page = document.getElementById('page'), ui = document.getElementById('scanUi'), anno = document.getElementById('scanAnno');
+    var fl = document.getElementById('pxFlood'), comp = document.getElementById('pxComp'), mor = document.getElementById('pxMorph'), bl = document.getElementById('pxBlur');
+    function setBlock(B) {
+      var h = Math.floor(B / 2);
+      fl.setAttribute('x', h); fl.setAttribute('y', h);
+      comp.setAttribute('width', B); comp.setAttribute('height', B);
+      mor.setAttribute('radius', h);
+      bl.setAttribute('stdDeviation', (B / 2.4).toFixed(1));
+      anno.textContent = 'FRAME 0001 · 1:5 000 · GSD ' + B + ' m';
+    }
+    setBlock(12);   /* 開場的像素大小（越大越粗） */
+    var started = false;
+    function develop() {
+      if (started) return; started = true;
+      var steps = [9, 6, 4, 3, 2], i = 0;
+      var timer = setInterval(function () {
+        if (i < steps.length) {
+          var g = 1 - (i + 1) / (steps.length + 1);
+          setBlock(steps[i]);
+          page.style.filter = 'url(#pixelate) grayscale(' + g.toFixed(2) + ') brightness(' + (1 - g * .1).toFixed(2) + ') contrast(' + (1 + g * .25).toFixed(2) + ')';
+          i++;
+        } else {
+          clearInterval(timer);
+          anno.textContent = 'FRAME 0001 · 1:5 000 · GSD 1 m';
+          root.classList.remove('scan');
+          page.style.filter = '';
+          ui.style.display = 'block'; ui.classList.add('gone');
+          setTimeout(function () { ui.remove(); }, 700);
+        }
+      }, 190);
+    }
+    /* 滑鼠實際移動超過 40px 才開始顯影（避免頁面載入時瀏覽器自動送出的滑鼠事件） */
+    var sx = null, sy = null, t0 = Date.now();
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') { develop(); return; }
+      if (sx === null) { sx = e.clientX; sy = e.clientY; return; }
+      if (Date.now() - t0 > 400 && Math.hypot(e.clientX - sx, e.clientY - sy) > 40) develop();
+    }, { passive: true });
+    ['click', 'wheel', 'keydown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, develop, { passive: true, once: true });
+    });
+  })();
 })();
 </script>
 </body>
