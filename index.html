@@ -74,7 +74,8 @@
 
     /* ===== 首屏：等高線地形圖 ===== */
     .hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
-    #contours { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hero-bg { position: absolute; inset: 0; background: url('hero-terrain.jpg') 65% 72% / cover no-repeat; }
+    @media (prefers-color-scheme: dark) { .hero-bg { filter: brightness(.5) saturate(.8); } }
     .hero::after { /* 讓文字區域更好讀 */
       content: ""; position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 94%, transparent) 0%, color-mix(in srgb, var(--paper) 72%, transparent) 42%, color-mix(in srgb, var(--paper) 10%, transparent) 78%);
@@ -261,7 +262,8 @@
 
 <!-- ===================== 首屏 ===================== -->
 <div class="hero" id="top">
-  <canvas id="contours" aria-hidden="true"></canvas>
+  <!-- 底圖：由新竹 20 m DEM 產生的分層設色 + 山體陰影 + 等高線（只上傳這張 jpg，不含原始 DEM） -->
+  <div class="hero-bg" aria-hidden="true"></div>
   <div class="hero-inner">
     <div class="aerial-frame">
       <!-- ✏️ 換成你的照片：把照片放到同一資料夾（photo.jpg），把下面這個 div 換成
@@ -294,8 +296,8 @@
     </div>
   </div>
   <div class="map-meta" aria-hidden="true">
-    25°01′N 121°32′E<br>
-    <span lang="en">CONTOUR INTERVAL 20 m</span><span lang="zh-Hant">等高距 20 公尺</span>
+    <span lang="en">HSINCHU · 24°47′N 121°01′E</span><span lang="zh-Hant">新竹 · 24°47′N 121°01′E</span><br>
+    <span lang="en">CONTOUR INTERVAL 10 m</span><span lang="zh-Hant">等高距 10 公尺</span>
   </div>
 </div>
 
@@ -636,7 +638,6 @@
   }
 
   function drawAll() {
-    drawHero();
     document.querySelectorAll('.epoch-canvas').forEach(drawEpoch);
   }
   var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(drawAll, 150); });
